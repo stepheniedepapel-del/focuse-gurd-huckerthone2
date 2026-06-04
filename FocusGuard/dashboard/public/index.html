@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="description" content="FocusGuard Supervisor Dashboard" />
+  <title>FocusGuard Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'fg-dark': '#1a1a2e',
+            'fg-card': '#16213e',
+            'fg-accent': '#0f3460',
+            'fg-primary': '#e94560',
+            'fg-success': '#4CAF50',
+            'fg-warning': '#FF9800',
+            'fg-danger': '#f44336',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-fg-dark text-white">
+  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <div id="root"></div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "FocusGuard Mobile",
+    "slug": "focusguard-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.focusguard.mobile",
+      "infoPlist": {
+        "UIBackgroundModes": ["fetch", "processing"],
+        "NSUserTrackingUsageDescription": "This app tracks app usage to help you stay productive during work hours.",
+        "NSLocalNetworkUsageDescription": "This app needs network access to communicate with the FocusGuard server."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a1a2e"
+      },
+      "package": "com.focusguard.mobile",
+      "permissions": [
+        "android.permission.PACKAGE_USAGE_STATS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-background-fetch",
+      "expo-notifications"
+    ]
+  }
+}

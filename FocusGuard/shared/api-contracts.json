@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "baseUrl": "/api",
+  "endpoints": {
+    "auth": {
+      "login": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": { "email": "string", "password": "string" },
+        "response": { "token": "string", "user": "User" }
+      },
+      "agentLogin": {
+        "method": "POST",
+        "path": "/auth/agent-login",
+        "body": { "machineId": "string", "orgKey": "string" },
+        "response": { "token": "string", "user": "User" }
+      }
+    },
+    "users": {
+      "list": { "method": "GET", "path": "/users" },
+      "get": { "method": "GET", "path": "/users/:id" },
+      "create": { "method": "POST", "path": "/users" },
+      "update": { "method": "PUT", "path": "/users/:id" },
+      "delete": { "method": "DELETE", "path": "/users/:id" }
+    },
+    "schedules": {
+      "list": { "method": "GET", "path": "/schedules" },
+      "get": { "method": "GET", "path": "/schedules/:id" },
+      "create": { "method": "POST", "path": "/schedules" },
+      "update": { "method": "PUT", "path": "/schedules/:id" },
+      "addBlock": { "method": "POST", "path": "/schedules/:id/blocks" }
+    },
+    "monitor": {
+      "live": { "method": "GET", "path": "/monitor/live" },
+      "violations": { "method": "GET", "path": "/monitor/violations" },
+      "ackViolation": { "method": "POST", "path": "/monitor/violations/:id/ack" }
+    },
+    "reports": {
+      "violations": { "method": "GET", "path": "/reports/violations" },
+      "analytics": { "method": "GET", "path": "/reports/analytics" }
+    }
+  },
+  "websocket": {
+    "events": {
+      "auth": { "type": "auth", "token": "string" },
+      "heartbeat": { "type": "heartbeat", "userId": "string", "activeWindow": "string", "activeUrl": "string" },
+      "supervisorSubscribe": { "type": "supervisor_subscribe", "orgId": "string" }
+    },
+    "messages": {
+      "authSuccess": { "type": "auth_success", "userId": "string" },
+      "warning": { "type": "warning", "message": "string" },
+      "statusUpdate": { "type": "status_update", "status": "string" },
+      "violation": { "type": "violation", "userId": "string", "detectedApp": "string" }
+    }
+  }
+}
