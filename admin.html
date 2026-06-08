@@ -1,0 +1,125 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const router = express.Router();
+const { dbAsync } = require('../db');
+const { generateToken } = require('../middleware/auth');
+const { validateRequest } = require('../middleware/validation');
+
+// Login schema
+const loginSchema = {
+  username: { required: true },
+  password: { required: true, min: 6 }
+};
+
+// Register schema
+const registerSchema = {
+  username: { required: true, min: 3, max: 50 },
+  email: { required: true, type: 'email' },
+  password: { required: true, min: 6 },
+  full_name: { required: true, min: 2 },
+  role: { required: true }
+};
+
+// Login
+router.post('/login', validateRequest(loginSchema), async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    const user = await dbAsync.get(
+      'SELECT * FROM users WHERE username = ? OR email = ?',
+      [username, username]
+    );
+
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    if (!user.is_active) {
+      return res.status(401).json({ error: 'Account is deactivated' });
+    }
+
+    const token = generateToken(user.id);
+
+    // Log activity
+    await dbAsync.run(
+      'INSERT INTO activity_logs (user_id, action, entity_type, details) VALUES (?, ?, ?, ?)',
+      [user.id, 'LOGIN', 'user', `User ${user.username} logged in`]
+    );
+
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        full_name: user.full_name
+      }
+    });
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Server error during login' });
+  }
+});
+
+// Register (Admin only - can be modified)
+router.post('/register', validateRequest(registerSchema), async (req, res) => {
+  try {
+    const { username, email, password, full_name, role, phone } = req.body;
+
+    // Check if user exists
+    const existingUser = await dbAsync.get(
+      'SELECT id FROM users WHERE username = ? OR email = ?',
+      [username, email]
+    );
+
+    if (existingUser) {
+      return res.status(400).json({ error: 'Username or email already exists' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const result = await dbAsync.run(
+      'INSERT INTO users (username, email, password, role, full_name, phone) VALUES (?, ?, ?, ?, ?, ?)',
+      [username, email, hashedPassword, role || 'staff', full_name, phone || null]
+    );
+
+    res.status(201).json({
+      message: 'User registered successfully',
+      userId: result.id
+    });
+  } catch (error) {
+    console.error('Registration error:', error);
+    res.status(500).json({ error: 'Server error during registration' });
+  }
+});
+
+// Get current user
+router.get('/me', async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) return res.status(401).json({ error: 'No token' });
+
+    const jwt = require('jsonwebtoken');
+    const { JWT_SECRET } = require('../middleware/auth');
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    const user = await dbAsync.get(
+      'SELECT id, username, email, role, full_name, phone, avatar, created_at FROM users WHERE id = ?',
+      [decoded.userId]
+    );
+
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    res.json(user);
+  } catch (error) {
+    res.status(401).json({ error: 'Invalid token' });
+  }
+});
+
+module.exports = router;

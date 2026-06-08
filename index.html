@@ -1,0 +1,71 @@
+const express = require('express');
+const router = express.Router();
+const { dbAsync } = require('../db');
+const { authenticate, authorize } = require('../middleware/auth');
+
+// Get all programs
+router.get('/', async (req, res) => {
+  try {
+    const programs = await dbAsync.all(
+      'SELECT * FROM programs WHERE is_active = 1 ORDER BY id'
+    );
+
+    // Parse features JSON
+    programs.forEach(p => {
+      try { p.features = JSON.parse(p.features); } catch(e) { p.features = []; }
+    });
+
+    res.json(programs);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get single program
+router.get('/:id', async (req, res) => {
+  try {
+    const program = await dbAsync.get('SELECT * FROM programs WHERE id = ?', [req.params.id]);
+    if (!program) return res.status(404).json({ error: 'Program not found' });
+
+    try { program.features = JSON.parse(program.features); } catch(e) { program.features = []; }
+    res.json(program);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Create program (Admin only)
+router.post('/', authenticate, authorize('admin'), async (req, res) => {
+  try {
+    const { name, description, age_range, duration, curriculum, features, image } = req.body;
+
+    const result = await dbAsync.run(
+      `INSERT INTO programs (name, description, age_range, duration, curriculum, features, image) 
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [name, description, age_range, duration, curriculum, JSON.stringify(features || []), image]
+    );
+
+    res.status(201).json({ id: result.id, message: 'Program created successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Update program
+router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
+  try {
+    const { name, description, age_range, duration, curriculum, features, image, is_active } = req.body;
+
+    await dbAsync.run(
+      `UPDATE programs SET name = ?, description = ?, age_range = ?, duration = ?, 
+       curriculum = ?, features = ?, image = ?, is_active = ? WHERE id = ?`,
+      [name, description, age_range, duration, curriculum, JSON.stringify(features || []), image, is_active, req.params.id]
+    );
+
+    res.json({ message: 'Program updated successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+module.exports = router;
